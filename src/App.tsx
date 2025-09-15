@@ -21,9 +21,13 @@ export default function App() {
   return (
     <div className="min-h-screen flex flex-col">
       <header className="border-b border-indigo-100 bg-gradient-to-r from-indigo-50 to-blue-50 sticky top-0 z-10">
-        <div className="mx-auto max-w-5xl px-4 py-3 flex items-center justify-between">
-          <Link to="/" className="font-semibold tracking-tight text-indigo-700">YouOnTrack</Link>
-          <nav className="nav-scroll flex items-center gap-3 md:gap-4 text-sm">
+        <div className="relative mx-auto max-w-5xl px-4 py-3 flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center justify-between gap-3">
+            <Link to="/" className="font-semibold tracking-tight text-indigo-700">YouOnTrack</Link>
+            {/* Compact auth trigger on small screens */}
+            <div className="md:hidden"><AuthControls compact /></div>
+          </div>
+          <nav className="nav-scroll flex flex-wrap items-center gap-2 md:gap-4 text-sm">
             <NavLink to="/" className={({ isActive }) => isActive ? 'text-indigo-700' : 'text-slate-600 hover:text-indigo-700'}>Home</NavLink>
             <NavLink to="/modules" className={({ isActive }) => isActive ? 'text-indigo-700' : 'text-slate-600 hover:text-indigo-700'}>Modules</NavLink>
             <NavLink to="/plan" className={({ isActive }) => isActive ? 'text-indigo-700' : 'text-slate-600 hover:text-indigo-700'}>Plan</NavLink>
@@ -37,7 +41,8 @@ export default function App() {
             <NavLink to="/life" className={({ isActive }) => isActive ? 'text-indigo-700' : 'text-slate-600 hover:text-indigo-700'}>Life</NavLink>
             <NavLink to="/loans" className={({ isActive }) => isActive ? 'text-indigo-700' : 'text-slate-600 hover:text-indigo-700'}>Loans</NavLink>
           </nav>
-          <div className="flex items-center gap-2"><AuthControls /></div>
+          {/* Full auth controls on desktop */}
+          <div className="hidden md:flex items-center gap-2"><AuthControls /></div>
         </div>
       </header>
       <main className="flex-1">
@@ -87,26 +92,38 @@ function EmailAuthMini({ onSignIn, onSignUp, onReset }: { onSignIn: (email: stri
   );
 }
 
-function AuthControls() {
+function AuthControls({ compact = false }: { compact?: boolean }) {
   const { user, loading, signInWithGoogle, signInWithEmail, signUpWithEmail, sendPasswordReset, signOut } = useAuth();
+  const [open, setOpen] = React.useState(false);
   if (loading) return null;
+
+  // Signed-in view always inline
+  if (user) {
+    return (
+      <div className="ml-3 flex items-center gap-2">
+        {user.photoURL ? <img src={user.photoURL} alt={user.displayName || 'User'} className="h-7 w-7 rounded-full" /> : null}
+        <button className="rounded-md border px-3 py-1.5 text-sm hover:border-indigo-300 hover:bg-indigo-50" onClick={signOut}>
+          Sign out
+        </button>
+      </div>
+    );
+  }
+
+  // Not signed in
+  if (compact) {
+    return (
+      <button className="rounded-md border px-3 py-1.5 text-sm hover:border-indigo-300 hover:bg-indigo-50" onClick={signInWithGoogle}>
+        Sign in
+      </button>
+    );
+  }
+
+  // Desktop inline controls (clean navbar: only a single button)
   return (
     <div className="ml-3 flex items-center gap-2">
-      {!user ? (
-        <div className="flex items-center gap-2">
-          <EmailAuthMini onSignIn={signInWithEmail} onSignUp={signUpWithEmail} onReset={sendPasswordReset} />
-          <button className="rounded-md border px-3 py-1.5 text-sm hover:border-indigo-300 hover:bg-indigo-50" onClick={signInWithGoogle}>
-            Google
-          </button>
-        </div>
-      ) : (
-        <div className="flex items-center gap-2">
-          {user.photoURL ? <img src={user.photoURL} alt={user.displayName || 'User'} className="h-7 w-7 rounded-full" /> : null}
-          <button className="rounded-md border px-3 py-1.5 text-sm hover:border-indigo-300 hover:bg-indigo-50" onClick={signOut}>
-            Sign out
-          </button>
-        </div>
-      )}
+      <button className="rounded-md border px-3 py-1.5 text-sm hover:border-indigo-300 hover:bg-indigo-50" onClick={signInWithGoogle}>
+        Sign in
+      </button>
     </div>
   );
 }

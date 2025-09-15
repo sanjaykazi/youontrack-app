@@ -217,7 +217,7 @@ export default function NetWorth() {
 }
 
 function sum(values: (string|number|undefined)[]) {
-  return values.reduce((s,v)=> s + (typeof v==='number'? v : (parseFloat(String(v)||'0')||0)), 0);
+  return values.reduce<number>((s,v)=> s + (typeof v==='number'? v : (parseFloat(String(v)||'0')||0)), 0);
 }
 
 function Card({ title, value, subtitle, progress }: { title: string; value: string; subtitle?: string; progress?: number }) {
@@ -406,6 +406,11 @@ function monthsBetween(a: Date, b: Date) {
 function parseYYYYMM(s: string) {
   const [y, m] = s.split('-').map((x) => parseInt(x));
   return new Date(y, (m || 1) - 1, 1);
+}
+
+function toISODate(d: Date) {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 }
 
 function readPlan(): any | null {

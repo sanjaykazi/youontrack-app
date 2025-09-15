@@ -2,10 +2,18 @@ import { getFirestore, doc, setDoc, getDoc, getDocs, collection, writeBatch, ena
 import { getFirebaseApp } from './firebase';
 import { getFirebaseAuth } from './firebase';
 
-const db = getFirestore(getFirebaseApp());
-
-// Enable offline persistence (best effort)
-try { enableIndexedDbPersistence(db); } catch {}
+// Lazily access Firestore so importing this module doesn't throw when Firebase is not configured
+function tryGetDb() {
+  try {
+    const app = getFirebaseApp();
+    const database = getFirestore(app);
+    // Best-effort enable offline persistence (only once per instance)
+    try { enableIndexedDbPersistence(database); } catch {}
+    return database;
+  } catch {
+    return null;
+  }
+}
 
 function requireUid() {
   const auth = getFirebaseAuth();
@@ -39,6 +47,8 @@ function writeLocal(key: string, value: any) {
 }
 
 export async function pushAllToCloud() {
+  const db = tryGetDb();
+  if (!db) throw new Error('Cloud not available: Firebase not configured');
   const uid = requireUid();
   const batch = writeBatch(db);
   for (const m of mappings) {
@@ -59,6 +69,8 @@ export async function pushAllToCloud() {
 }
 
 export async function hasAnyCloudData() {
+  const db = tryGetDb();
+  if (!db) return false;
   const uid = requireUid();
   for (const m of mappings) {
     if (m.kind === 'list') {
@@ -73,11 +85,13 @@ export async function hasAnyCloudData() {
 }
 
 export async function pullAllFromCloud() {
+  const db = tryGetDb();
+  if (!db) throw new Error('Cloud not available: Firebase not configured');
   const uid = requireUid();
   for (const m of mappings) {
     if (m.kind === 'list') {
       const snap = await getDocs(collection(db, 'users', uid, m.coll));
-      const arr = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      const arr = snap.docs.map((d: any) => ({ id: d.id, ...d.data() }));
       if (arr.length) writeLocal(m.key, arr);
     } else {
       const s = await getDoc(doc(db, 'users', uid, m.coll, 'current'));

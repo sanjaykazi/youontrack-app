@@ -1,5 +1,6 @@
 import React from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, User, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithRedirect, getRedirectResult } from 'firebase/auth';
+import type { User } from 'firebase/auth';
+import { onAuthStateChanged, signInWithPopup, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signInWithRedirect, getRedirectResult } from 'firebase/auth';
 import { getFirebaseAuth, googleProvider, tryGetFirebaseAuth } from './firebase';
 
 export type AuthContextValue = {
@@ -23,7 +24,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!auth) { setLoading(false); return; }
     // Pick up redirect results if any (no-op if none)
     getRedirectResult(auth).catch(() => {});
-    const unsub = onAuthStateChanged(auth, (u) => {
+    const unsub = onAuthStateChanged(auth, (u: User | null) => {
       setUser(u);
       setLoading(false);
     });
