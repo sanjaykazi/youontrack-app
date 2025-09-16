@@ -9,6 +9,7 @@ import SIP from './pages/SIP';
 import Modules from './pages/Modules';
 import Fitness from './pages/Fitness';
 import FinanceTracker from './pages/FinanceTracker';
+import FinanceDashboard from './pages/FinanceDashboard';
 import DailyExpenses from './pages/DailyExpenses';
 import Purchases from './pages/Purchases';
 import LearningHabits from './pages/LearningHabits';
@@ -22,6 +23,9 @@ import Schedule from './pages/Schedule';
 import NetWorth from './pages/NetWorth';
 import Life from './pages/Life';
 import LoanEMI from './pages/LoanEMI';
+import ItemLifespan from './pages/ItemLifespan';
+import Portfolios from './pages/Portfolios';
+import Salary from './pages/Salary';
 import { seedDemoData } from './lib/demo';
 import './index.css';
 
@@ -39,7 +43,8 @@ const router = createBrowserRouter([
       { path: 'sip', element: <SIP /> },
       { path: 'modules', element: <Modules /> },
       { path: 'fitness', element: <Fitness /> },
-      { path: 'finance', element: <FinanceTracker /> },
+      { path: 'finance', element: <FinanceDashboard /> },
+      { path: 'finance/records', element: <FinanceTracker /> },
       { path: 'expenses', element: <DailyExpenses /> },
       { path: 'purchases', element: <Purchases /> },
       { path: 'learning', element: <LearningHabits /> },
@@ -53,6 +58,9 @@ const router = createBrowserRouter([
       { path: 'networth', element: <NetWorth /> },
       { path: 'life', element: <Life /> },
       { path: 'loans', element: <LoanEMI /> },
+      { path: 'lifespan', element: <ItemLifespan /> },
+      { path: 'salary', element: <Salary /> },
+      { path: 'portfolios', element: <Portfolios /> },
     ],
   },
 ]);

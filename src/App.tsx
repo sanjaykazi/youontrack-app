@@ -101,7 +101,7 @@ function AuthControls({ compact = false }: { compact?: boolean }) {
   if (user) {
     return (
       <div className="ml-3 flex items-center gap-2">
-        {user.photoURL ? <img src={user.photoURL} alt={user.displayName || 'User'} className="h-7 w-7 rounded-full" /> : null}
+      {user.photoURL ? <img src={`${user.photoURL}?sz=64`} referrerPolicy="no-referrer" alt={user.displayName || 'User'} className="h-7 w-7 rounded-full" /> : null}
         <button className="rounded-md border px-3 py-1.5 text-sm hover:border-indigo-300 hover:bg-indigo-50" onClick={signOut}>
           Sign out
         </button>

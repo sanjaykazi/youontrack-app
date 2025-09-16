@@ -1,4 +1,4 @@
-import { getFirestore, doc, setDoc, getDoc, getDocs, collection, writeBatch, enableIndexedDbPersistence, query, limit } from 'firebase/firestore';
+import { getFirestore, doc, setDoc, getDoc, getDocs, collection, writeBatch, query, limit } from 'firebase/firestore';
 import { getFirebaseApp } from './firebase';
 import { getFirebaseAuth } from './firebase';
 
@@ -6,9 +6,8 @@ import { getFirebaseAuth } from './firebase';
 function tryGetDb() {
   try {
     const app = getFirebaseApp();
+    // Firestore is initialized with persistent local cache in firebase.ts
     const database = getFirestore(app);
-    // Best-effort enable offline persistence (only once per instance)
-    try { enableIndexedDbPersistence(database); } catch {}
     return database;
   } catch {
     return null;
@@ -33,6 +32,7 @@ const mappings: { key: string; coll: string; kind: 'list'|'single' }[] = [
   { key: 'fin:net', coll: 'fin_net', kind: 'list' },
   { key: 'loan:list', coll: 'loans', kind: 'list' },
   { key: 'fin:invest', coll: 'fin_invest', kind: 'list' },
+  { key: 'salary:payroll', coll: 'salary_payroll', kind: 'list' },
   { key: 'purch:goals', coll: 'goals', kind: 'list' },
   // Plan is a single object
   { key: 'youontrack:plan', coll: 'settings_plan', kind: 'single' },

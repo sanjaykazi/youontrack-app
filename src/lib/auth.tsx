@@ -37,11 +37,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (e: any) {
-      const code = e?.code || '';
-      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      // Fallback to redirect for any popup issues (Safari/iOS, blockers, etc.)
+      try {
         await signInWithRedirect(auth, googleProvider);
-      } else {
-        throw e;
+      } catch (e2) {
+        console.error('Google sign-in failed', e, e2);
       }
     }
   }, []);

@@ -1,6 +1,7 @@
 // Firebase initialization using Vite env vars
 import { initializeApp, getApps } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore';
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
@@ -28,6 +29,14 @@ export function getFirebaseApp() {
   }
   if (!getApps().length) {
     initializeApp(firebaseConfig);
+    // Initialize Firestore with the modern persistent local cache
+    try {
+      initializeFirestore(getApps()[0]!, {
+        localCache: persistentLocalCache({
+          tabManager: persistentMultipleTabManager(),
+        }),
+      });
+    } catch {}
   }
   return getApps()[0]!;
 }
@@ -47,4 +56,3 @@ export function getFirebaseAuth() {
 }
 
 export const googleProvider = new GoogleAuthProvider();
-
