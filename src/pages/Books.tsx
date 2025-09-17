@@ -1,10 +1,13 @@
 import React from 'react';
 import { useLocalList, useLocalState } from '../lib/hooks';
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
     <section className="rounded-lg border p-4">
-      <h2 className="font-medium">{title}</h2>
+      <div className="flex items-baseline justify-between">
+        <h2 className="font-medium">{title}</h2>
+        {subtitle ? <div className="text-xs text-gray-500">{subtitle}</div> : null}
+      </div>
       <div className="mt-3 space-y-3">{children}</div>
     </section>
   );
@@ -114,8 +117,8 @@ export default function Books() {
     <div className="mx-auto max-w-6xl px-4 py-8 space-y-6">
       <h1 className="text-2xl font-semibold tracking-tight">Books & Reading</h1>
 
-      <Section title="Reading Timer">
-        <div className="grid grid-cols-1 md:grid-cols-8 gap-2">
+      <Section title="Reading Timer" subtitle="Track focused reading with one click.">
+        <div className="grid grid-cols-1 md:grid-cols-8 gap-3">
           <label className="block md:col-span-3">
             <span className="text-sm text-gray-700">Book</span>
             <select className="mt-1 w-full rounded-md border px-3 py-2" value={selectedBookId} onChange={(e)=> setSelectedBookId(e.target.value)}>
@@ -133,12 +136,12 @@ export default function Books() {
           </label>
         </div>
         <div className="mt-3 flex items-center gap-3">
-          <div className="text-2xl font-semibold tabular-nums">{formatElapsed(elapsed)}</div>
-          {!running && elapsed === 0 && <button className="rounded-md bg-black px-3 py-2 text-white" onClick={start} disabled={!selectedBookId}>Start</button>}
-          {running && <button className="rounded-md border px-3 py-2" onClick={pause}>Pause</button>}
-          {!running && elapsed > 0 && <button className="rounded-md border px-3 py-2" onClick={resume} disabled={!selectedBookId}>Resume</button>}
-          <button className="rounded-md border px-3 py-2" onClick={resetTimer} disabled={running}>Reset</button>
-          <button className="rounded-md bg-emerald-600 px-3 py-2 text-white" onClick={finishAndSave} disabled={!selectedBookId || elapsed===0 || running}>Finish & Save</button>
+          <div className="text-3xl font-semibold tabular-nums tracking-tight">{formatElapsed(elapsed)}</div>
+          {!running && elapsed === 0 && <button className="rounded-md bg-black px-4 py-2 text-white" onClick={start} disabled={!selectedBookId}>Start</button>}
+          {running && <button className="rounded-md border px-4 py-2" onClick={pause}>Pause</button>}
+          {!running && elapsed > 0 && <button className="rounded-md border px-4 py-2" onClick={resume} disabled={!selectedBookId}>Resume</button>}
+          <button className="rounded-md border px-4 py-2" onClick={resetTimer} disabled={running}>Reset</button>
+          <button className="rounded-md bg-emerald-600 px-4 py-2 text-white" onClick={finishAndSave} disabled={!selectedBookId || elapsed===0 || running}>Finish & Save</button>
         </div>
         {selectedBook && (
           <div className="mt-2 text-sm text-gray-600">Total time on “{selectedBook.title}”: {minsToStr(totalMinFor(selectedBook.id))}</div>
@@ -146,7 +149,7 @@ export default function Books() {
       </Section>
 
       {selectedBook && (
-        <Section title="Progress">
+        <Section title="Progress" subtitle={selectedBook ? selectedBook.title : undefined}>
           <div className="space-y-2">
             <div className="text-sm text-gray-700">
               {selPages ? (
@@ -162,8 +165,8 @@ export default function Books() {
                 <span>Read</span>
                 <span className="tabular-nums">{minsToStr(selTotalMin)}{estTotalMin? ` / ${minsToStr(estTotalMin)} (${selPct}%)` : ''}</span>
               </div>
-              <div className="mt-2 h-2 w-full rounded-full bg-gray-200">
-                <div className="h-2 rounded-full bg-black" style={{ width: `${selPct}%` }} />
+              <div className="mt-2 h-2 w-full rounded-full bg-gray-200 dark:bg-gray-700">
+                <div className="h-2 rounded-full bg-black dark:bg-indigo-500" style={{ width: `${selPct}%` }} />
               </div>
               {estTotalMin ? (
                 <div className="mt-1 text-xs text-gray-600">Remaining: {minsToStr(remainingMin)}</div>
@@ -178,8 +181,8 @@ export default function Books() {
         </Section>
       )}
 
-      <Section title="Library">
-        <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
+      <Section title="Library" subtitle="Create and manage your personal library.">
+        <div className="grid grid-cols-1 md:grid-cols-6 gap-3">
           <label className="block md:col-span-2">
             <span className="text-sm text-gray-700">Title</span>
             <input className="mt-1 w-full rounded-md border px-3 py-2" value={newBook.title} onChange={(e)=> setNewBook({ ...newBook, title: e.target.value })} />
@@ -206,7 +209,7 @@ export default function Books() {
           </label>
         </div>
         <div className="mt-2 flex gap-2">
-          <button className="rounded-md bg-black px-3 py-2 text-white" onClick={addBook}>Add Book</button>
+          <button className="rounded-md bg-black px-4 py-2 text-white" onClick={addBook}>Add Book</button>
         </div>
 
         <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -221,14 +224,14 @@ export default function Books() {
                   <div className="font-medium">{b.title}</div>
                   <div className="text-sm text-gray-500">{b.author}</div>
                 </div>
-                <div className="mt-1 text-sm text-gray-600">Status: {b.status || 'Reading'} {b.pages ? `• ${b.pages} pages` : ''}</div>
+                <div className="mt-1 text-sm text-gray-600">{b.status || 'Reading'}{b.pages ? ` • ${b.pages} pages` : ''}</div>
                 <div className="mt-1 text-sm">Total read: {minsToStr(total)}{est? ` / ${minsToStr(est)} (${pct}%)` : ''}</div>
                 {est ? (
-                  <div className="mt-2 h-2 w-full rounded-full bg-gray-200"><div className="h-2 rounded-full bg-black" style={{ width: `${pct}%` }} /></div>
+                  <div className="mt-2 h-2 w-full rounded-full bg-gray-200 dark:bg-gray-700"><div className="h-2 rounded-full bg-black dark:bg-indigo-500" style={{ width: `${pct}%` }} /></div>
                 ) : null}
                 <div className="mt-2 flex gap-2">
-                  <button className="rounded-md border px-2 py-1 text-sm" onClick={()=> setSelectedBookId(b.id)}>Select</button>
-                  <button className="rounded-md border px-2 py-1 text-sm text-red-600" onClick={()=> books.remove(b.id)}>Delete</button>
+                  <button className="rounded-md border px-3 py-1.5 text-sm" onClick={()=> setSelectedBookId(b.id)}>Select</button>
+                  <button className="rounded-md border px-3 py-1.5 text-sm text-red-600" onClick={()=> books.remove(b.id)}>Delete</button>
                 </div>
               </div>
             );
@@ -237,9 +240,9 @@ export default function Books() {
         </div>
       </Section>
 
-      <Section title="Reading Sessions">
+      <Section title="Reading Sessions" subtitle="Export or browse your history.">
         <div className="mb-2 flex gap-2">
-          <button className="rounded-md border px-3 py-2" onClick={exportCsv}>Export CSV</button>
+          <button className="rounded-md border px-4 py-2" onClick={exportCsv}>Export CSV</button>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -314,15 +317,17 @@ function getLastNDays(n: number): string[] {
 
 function BarChart({ data, height=60 }: { data: number[]; height?: number }) {
   const max = Math.max(1, ...data);
-  const w = data.length * 8; // 6px bar + 2px gap
+  const w = data.length * 10; // 8px bar + 2px gap
   let x = 0;
+  const light = '#4f46e5';
+  const dark = '#6366f1';
   return (
     <svg width={w} height={height} viewBox={`0 0 ${w} ${height}`} aria-hidden="true">
       {data.map((v, i) => {
         const h = Math.round((v/max) * (height-4));
         const y = height - h;
-        const rect = <rect key={i} x={x} y={y} width={6} height={h} fill="#111827" rx={1} />;
-        x += 8;
+        const rect = <rect key={i} x={x} y={y} width={8} height={h} fill={window.document.documentElement.classList.contains('dark')? dark : light} rx={2} />;
+        x += 10;
         return rect;
       })}
     </svg>

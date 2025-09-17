@@ -3,9 +3,6 @@
 @tailwind utilities;
 
 :root {
-  /* Force light UI regardless of OS dark mode */
-  color-scheme: light;
-
   /* Accent color palette (Indigo) */
   --accent-50: #eef2ff;
   --accent-100: #e0e7ff;
@@ -26,6 +23,26 @@ html, body {
   background-color: #ffffff;
   color: #111827; /* gray-900 */
 }
+
+/* Dark mode base (slightly lighter slate tone) */
+html.dark { background-color: #0f172a; color-scheme: dark; }
+html.dark body { background-color: #0f172a; color: #e5e7eb; }
+
+/* Cards */
+.dark section.rounded-lg.border,
+.dark div.rounded-md.border { background: linear-gradient(180deg, #101a33, rgba(99,102,241,0.06)); border-color: #334155; box-shadow: 0 1px 2px rgba(0,0,0,0.15); }
+
+/* Tables */
+.dark table tbody tr:nth-child(even) td { background-color: rgba(51,65,85,0.35); }
+.dark table tbody tr:hover td { background-color: rgba(99,102,241,0.18); }
+
+/* Inputs/selects in dark */
+.dark input:not([type="checkbox"]),
+.dark select,
+.dark textarea { background-color: #111827; color: #e5e7eb; border-color: #334155; }
+.dark input:not([type="checkbox"]):focus,
+.dark select:focus,
+.dark textarea:focus { border-color: #6366f1 !important; box-shadow: 0 0 0 3px rgba(99,102,241,0.25); }
 
 html { scroll-behavior: smooth; }
 

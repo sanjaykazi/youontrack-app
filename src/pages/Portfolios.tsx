@@ -54,8 +54,8 @@ export default function Portfolios() {
         <div className="text-sm text-gray-600">Total value: <span className="tabular-nums font-medium">{formatCurrency(totalValue)}</span></div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <section className="rounded-lg border p-4 md:col-span-1">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 min-w-0">
+        <section className="rounded-lg border p-4 lg:col-span-1 min-w-0 overflow-hidden">
           <div className="flex items-center justify-between">
             <h2 className="font-medium">Folders</h2>
             <AddPortfolio onAdd={(p)=> folders.add(p)} />
@@ -64,7 +64,7 @@ export default function Portfolios() {
             {folders.items.map((p) => (
               <li key={p.id}>
                 <button
-                  className={`w-full rounded-md border px-3 py-2 text-left ${selected===p.id ? 'border-indigo-400 bg-indigo-50' : ''}`}
+                  className={`w-full rounded-md border px-3 py-2 text-left transition-colors ${selected===p.id ? 'border-indigo-400 bg-indigo-50 dark:bg-indigo-950/30' : 'hover:bg-indigo-50/40 dark:hover:bg-indigo-900/20'}`}
                   onClick={()=> setSelected(p.id)}
                 >
                   <div className="font-medium">{p.title}</div>
@@ -76,8 +76,8 @@ export default function Portfolios() {
           </ul>
         </section>
 
-        <section className="rounded-lg border p-4 md:col-span-2">
-          <div className="flex items-center justify-between">
+        <section className="rounded-lg border p-4 lg:col-span-2 min-w-0 overflow-hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 min-w-0">
             <h2 className="font-medium">Holdings</h2>
             {selected ? <AddHolding onAdd={(h)=> holdings.add({ ...h, pid: selected })} /> : <div className="text-sm text-gray-500">Select a folder</div>}
           </div>
@@ -106,10 +106,10 @@ export default function Portfolios() {
                     <td className="py-2 pr-4 tabular-nums">{formatCurrency(r.price)}</td>
                     <td className="py-2 pr-4 tabular-nums">{formatCurrency(r.cost)}</td>
                     <td className="py-2 pr-4 tabular-nums">{formatCurrency(r.value)}</td>
-                    <td className={`py-2 pr-4 tabular-nums ${r.pnl>=0?'text-green-700':'text-red-700'}`}>{formatCurrency(r.pnl)}</td>
-                    <td className={`py-2 pr-4 tabular-nums ${r.dayPct>=0?'text-green-700':'text-red-700'}`}>{r.dayPct>=0?'+':''}{(r.dayPct*100).toFixed(2)}%</td>
+                    <td className={`py-2 pr-4 tabular-nums ${r.pnl>=0?'text-green-600':'text-red-600'}`}>{formatCurrency(r.pnl)}</td>
+                    <td className={`py-2 pr-4 tabular-nums ${r.dayPct>=0?'text-green-600':'text-red-600'}`}>{r.dayPct>=0?'+':''}{(r.dayPct*100).toFixed(2)}%</td>
                     <td className="py-2 pr-4"><Sparkline data={prices[r.h.symbol]?.norm || []} /></td>
-                    <td className="py-2 text-right"><button className="text-red-600" onClick={()=> holdings.remove(r.h.id)}>Delete</button></td>
+                    <td className="py-2 text-right"><button className="rounded-md border px-2 py-1 text-xs text-red-600" onClick={()=> holdings.remove(r.h.id)}>Delete</button></td>
                   </tr>
                 ))}
                 {rows.length === 0 && (
@@ -123,7 +123,7 @@ export default function Portfolios() {
             <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
               <KPI label="Invested" value={formatCurrency(totalInvested)} />
               <KPI label="Value" value={formatCurrency(totalValue)} />
-              <KPI label="Total P/L" value={<span className={totalPnL>=0?'text-green-700':'text-red-700'}>{formatCurrency(totalPnL)}</span>} />
+              <KPI label="Total P/L" value={<span className={totalPnL>=0?'text-green-600':'text-red-600'}>{formatCurrency(totalPnL)}</span>} />
             </div>
           )}
         </section>
@@ -145,9 +145,9 @@ function AddPortfolio({ onAdd }: { onAdd: (p: Portfolio) => void }) {
   const [f, s] = React.useState<Portfolio>({ title: '', note: '' });
   return (
     <div className="flex items-center gap-2 text-sm">
-      <input className="w-40 rounded-md border px-2 py-1" placeholder="Title" value={f.title} onChange={(e)=> s({ ...f, title: e.target.value })} />
-      <input className="w-48 rounded-md border px-2 py-1" placeholder="Note" value={f.note||''} onChange={(e)=> s({ ...f, note: e.target.value })} />
-      <button className="rounded-md border px-3 py-1.5" onClick={()=> { if (!f.title) return; onAdd(f); s({ title: '', note: '' }); }}>Add</button>
+      <input className="w-40 rounded-md border px-3 py-2" placeholder="Title" value={f.title} onChange={(e)=> s({ ...f, title: e.target.value })} />
+      <input className="w-48 rounded-md border px-3 py-2" placeholder="Note" value={f.note||''} onChange={(e)=> s({ ...f, note: e.target.value })} />
+      <button className="rounded-md border px-3 py-2" onClick={()=> { if (!f.title) return; onAdd(f); s({ title: '', note: '' }); }}>Add</button>
     </div>
   );
 }

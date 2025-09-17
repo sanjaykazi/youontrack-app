@@ -34,6 +34,9 @@ const mappings: { key: string; coll: string; kind: 'list'|'single' }[] = [
   { key: 'fin:invest', coll: 'fin_invest', kind: 'list' },
   { key: 'salary:payroll', coll: 'salary_payroll', kind: 'list' },
   { key: 'purch:goals', coll: 'goals', kind: 'list' },
+  // Portfolios (folders and holdings)
+  { key: 'port:list', coll: 'portfolios', kind: 'list' },
+  { key: 'port:hold', coll: 'portfolio_holdings', kind: 'list' },
   // Plan is a single object
   { key: 'youontrack:plan', coll: 'settings_plan', kind: 'single' },
 ];

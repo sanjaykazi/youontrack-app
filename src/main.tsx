@@ -28,6 +28,7 @@ import Portfolios from './pages/Portfolios';
 import Salary from './pages/Salary';
 import { seedDemoData } from './lib/demo';
 import './index.css';
+import { initTheme } from './lib/theme';
 
 // Seed demo data on startup without overwriting existing user entries
 try { seedDemoData(false); } catch {}
@@ -66,6 +67,8 @@ const router = createBrowserRouter([
 ]);
 
 import { AuthProvider } from './lib/auth';
+
+initTheme();
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
