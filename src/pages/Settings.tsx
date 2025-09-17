@@ -1,7 +1,8 @@
 import React from 'react';
 import { useAuth } from '../lib/auth';
-import { pushAllToCloud, pullAllFromCloud } from '../lib/cloud';
 import { toast } from '../lib/toast';
+// Switch to Mongo-backed sync
+import { pushAllToCloudMongo as pushAllToCloud, pullAllFromCloudMongo as pullAllFromCloud, getDeviceId, resetDeviceId } from '../lib/cloud-mongo';
 
 import { ALL_NAV_ITEMS, DEFAULT_DOCK_KEYS } from '../lib/nav';
 import Icon from '../components/Icon';
@@ -49,6 +50,8 @@ export default function Settings() {
     } finally { setBusy('idle'); }
   }
 
+  const [deviceId, setDeviceId] = React.useState<string>(() => getDeviceId());
+
   return (
     <div className="mx-auto max-w-3xl px-4 py-8 space-y-4">
       <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
@@ -60,13 +63,32 @@ export default function Settings() {
 
       <section className="rounded-lg border p-4">
         <h2 className="font-medium">Cloud Sync</h2>
-        <p className="mt-2 text-sm text-gray-700">Signed in as: {user?.email || user?.uid || 'Not signed in'}</p>
+        <p className="mt-2 text-sm text-gray-700">Signed in as: {user?.email || user?.uid || 'Anonymous device'}</p>
+        <p className="mt-1 text-xs text-gray-500">Using server API with anonymous device ID for persistence.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          <button disabled={!user || busy!=='idle'} className={`rounded-md px-3 py-2 text-white ${user && busy==='idle' ? 'bg-black' : 'bg-gray-400 cursor-not-allowed'}`} onClick={doPush}>Push to Cloud</button>
-          <button disabled={!user || busy!=='idle'} className={`rounded-md px-3 py-2 text-white ${user && busy==='idle' ? 'bg-black' : 'bg-gray-400 cursor-not-allowed'}`} onClick={doPull}>Pull from Cloud</button>
+          <button disabled={busy!=='idle'} className={`rounded-md px-3 py-2 text-white ${busy==='idle' ? 'bg-black' : 'bg-gray-400 cursor-not-allowed'}`} onClick={doPush}>Push to Server</button>
+          <button disabled={busy!=='idle'} className={`rounded-md px-3 py-2 text-white ${busy==='idle' ? 'bg-black' : 'bg-gray-400 cursor-not-allowed'}`} onClick={doPull}>Pull from Server</button>
         </div>
         {msg && <p className="mt-2 text-sm text-gray-700">{msg}</p>}
-        {!user && <p className="mt-2 text-sm text-red-600">Sign in to enable cloud sync.</p>}
+      </section>
+
+      <section className="rounded-lg border p-4">
+        <h2 className="font-medium">Device</h2>
+        <div className="mt-2 text-sm">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="text-gray-600">Device ID:</div>
+            <code className="rounded bg-gray-100 dark:bg-gray-800 px-2 py-1">{deviceId}</code>
+            <button
+              className="rounded-md border px-2 py-1 text-xs"
+              onClick={async ()=> { try { await navigator.clipboard.writeText(deviceId); } catch {} toast.show({ kind: 'success', message: 'Copied', duration: 1500 }); }}
+            >Copy</button>
+            <button
+              className="rounded-md border px-2 py-1 text-xs text-red-600"
+              onClick={()=> { if (!confirm('Reset device ID? Old server data stays under the previous ID.')) return; resetDeviceId(); const nid = getDeviceId(); setDeviceId(nid); toast.show({ kind: 'success', message: 'Device ID reset', duration: 2000 }); }}
+            >Reset ID</button>
+          </div>
+          <div className="mt-1 text-xs text-gray-500">This ID is sent as the {import.meta.env.VITE_USER_HEADER || 'x-user-id'} header to the server.</div>
+        </div>
       </section>
 
       <section className="rounded-lg border p-4">
